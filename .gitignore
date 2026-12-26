@@ -37,3 +37,6 @@ next-env.d.ts
 
 # 개인정보가 담긴 와이어프레임 (로컬에만 보관)
 /wireframe.png
+
+#MongoDB
+.env.db
