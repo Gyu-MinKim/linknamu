@@ -2,21 +2,50 @@
 @tailwind components;
 @tailwind utilities;
 
+/* 따뜻한 크림색 → 연한 살구색 */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fff8ee;
+  --foreground: #3d2f27;
+  --gradient-end: #ffdcc4;
+  --glow-a: rgba(255, 183, 138, 0.45);
+  --glow-b: rgba(255, 214, 153, 0.5);
 }
 
 :root.dark {
-  --background: #0a0a0a;
-  --foreground: #ededed;
+  --background: #1c1512;
+  --foreground: #f6ece4;
+  --gradient-end: #2e1f19;
+  --glow-a: rgba(214, 122, 78, 0.22);
+  --glow-b: rgba(190, 140, 80, 0.18);
   color-scheme: dark;
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Pretendard Variable", Pretendard, -apple-system,
+    BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+/* 스크롤해도 배경이 고정되도록 별도 레이어에 그린다 (모바일 대응) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(28rem 28rem at 15% 20%, var(--glow-a), transparent 70%),
+    radial-gradient(30rem 30rem at 90% 75%, var(--glow-b), transparent 70%),
+    linear-gradient(170deg, var(--background), var(--gradient-end));
+}
+
+/* body 배경이 고정 레이어를 덮지 않도록 html에도 같은 색을 지정 */
+html {
+  background: var(--background);
+}
+
+body {
+  background: transparent;
 }
 
 @layer utilities {

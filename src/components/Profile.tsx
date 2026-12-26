@@ -15,10 +15,10 @@ export default function Profile({ name, bio, imageSrc }: ProfileProps) {
         width={160}
         height={160}
         priority
-        className="h-40 w-40 rounded-full object-cover"
+        className="h-36 w-36 rounded-full object-cover shadow-[0_18px_40px_-12px_rgba(150,80,40,0.45)] ring-4 ring-white/80 dark:shadow-[0_18px_40px_-12px_rgba(0,0,0,0.7)] dark:ring-white/15"
       />
-      <h1 className="mt-4 text-xl font-bold">{name}</h1>
-      <p className="mt-2 break-keep text-sm opacity-70">{bio}</p>
+      <h1 className="mt-6 text-2xl font-bold tracking-tight">{name}</h1>
+      <p className="mt-2 break-keep text-[15px] leading-relaxed opacity-70">{bio}</p>
     </header>
   );
 }
