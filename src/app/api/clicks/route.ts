@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { links } from "@/lib/links";
 import { getClicksCollection } from "@/lib/mongodb";
+import { isJson, isSameOrigin } from "@/lib/requestGuard";
 
 // 빌드 때의 값이 고정되지 않도록 요청마다 새로 조회한다
 export const dynamic = "force-dynamic";
@@ -23,6 +24,16 @@ export async function GET() {
 
 // 링크 하나의 클릭 수를 1 증가
 export async function POST(request: Request) {
+  if (!isSameOrigin(request.headers)) {
+    return NextResponse.json({ error: "허용되지 않은 요청" }, { status: 403 });
+  }
+  if (!isJson(request.headers)) {
+    return NextResponse.json(
+      { error: "지원하지 않는 형식" },
+      { status: 415 },
+    );
+  }
+
   const body = await request.json().catch(() => null);
   const link = links.find((item) => item.id === body?.id);
   if (!link) {

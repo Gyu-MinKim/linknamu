@@ -1,57 +1,77 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import LinkCard from "@/components/LinkCard";
+import {
+  receiveCounts,
+  settleClick,
+  startClick,
+  visibleCount,
+  type ClickCounts,
+} from "@/lib/clickCounts";
 import { links } from "@/lib/links";
 
-type Counts = Record<string, number>;
+async function fetchCounts(): Promise<Record<string, number>> {
+  const res = await fetch("/api/clicks", { cache: "no-store" });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  // 응답에 없는 링크는 아직 한 번도 눌리지 않은 것
+  const zeros = Object.fromEntries(links.map(({ id }) => [id, 0]));
+  return { ...zeros, ...(await res.json()) };
+}
 
-// 응답이 늦게 도착해도 화면의 숫자가 줄어들지 않도록 큰 값을 남긴다
-function merge(current: Counts, incoming: Counts) {
-  const next = { ...current };
-  for (const [id, count] of Object.entries(incoming)) {
-    next[id] = Math.max(next[id] ?? 0, count);
-  }
-  return next;
+async function saveClick(id: string): Promise<number> {
+  // keepalive: 페이지를 벗어나도 요청이 끝까지 전송된다
+  const res = await fetch("/api/clicks", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id }),
+    keepalive: true,
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const { count } = await res.json();
+  if (typeof count !== "number") throw new Error("클릭 수가 없는 응답");
+  return count;
 }
 
 export default function LinkList() {
-  // 값이 없는 링크는 아직 클릭 수를 모르는 상태이며, 0과 구분한다
-  const [counts, setCounts] = useState<Counts>({});
+  const [counts, setCounts] = useState<ClickCounts>({});
   const [failed, setFailed] = useState(false);
+  const inFlight = useRef(0);
+  const needsSync = useRef(false);
 
   useEffect(() => {
-    fetch("/api/clicks", { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
-      .then((data: Counts) => {
-        // 응답에 없는 링크는 아직 한 번도 눌리지 않은 것
-        const zeros = Object.fromEntries(links.map(({ id }) => [id, 0]));
-        setCounts((prev) => merge(prev, { ...zeros, ...data }));
-      })
+    fetchCounts()
+      .then((data) => setCounts((prev) => receiveCounts(prev, data)))
       .catch((error) => {
         setFailed(true);
         console.error("클릭 수를 불러오지 못했습니다:", error);
       });
   }, []);
 
-  const handleClick = (id: string) => {
-    // 기존 값을 알 때만 먼저 올린다. 모르면 서버 응답을 기다린다
-    setCounts((prev) =>
-      id in prev ? { ...prev, [id]: prev[id] + 1 } : prev,
-    );
+  const handleClick = async (id: string) => {
+    inFlight.current += 1;
+    setCounts((prev) => startClick(prev, id));
 
-    // keepalive: 페이지를 벗어나도 요청이 끝까지 전송된다
-    fetch("/api/clicks", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id }),
-      keepalive: true,
-    })
-      .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
-      .then((data: { count: number }) =>
-        setCounts((prev) => merge(prev, { [id]: data.count })),
-      )
-      .catch((error) => console.error("클릭 수를 저장하지 못했습니다:", error));
+    try {
+      const count = await saveClick(id);
+      setCounts((prev) => settleClick(prev, id, count));
+    } catch (error) {
+      setCounts((prev) => settleClick(prev, id));
+      needsSync.current = true;
+      console.error("클릭 수를 저장하지 못했습니다:", error);
+    }
+
+    inFlight.current -= 1;
+    if (inFlight.current > 0 || !needsSync.current) return;
+
+    // 저장은 됐는데 응답만 끊겼을 수도 있다. 모든 응답이 끝난 뒤 실제 값을 한 번 다시 확인한다
+    needsSync.current = false;
+    try {
+      const data = await fetchCounts();
+      setCounts((prev) => receiveCounts(prev, data));
+    } catch (error) {
+      console.error("클릭 수를 다시 확인하지 못했습니다:", error);
+    }
   };
 
   return (
@@ -62,7 +82,7 @@ export default function LinkList() {
             icon={icon}
             title={title}
             href={href}
-            count={counts[id]}
+            count={visibleCount(counts[id])}
             failed={failed}
             onClick={() => handleClick(id)}
           />
