@@ -4,7 +4,7 @@ import "./globals.css";
 import { profile } from "@/lib/profile";
 
 const title = `${profile.name} | 링크`;
-const description = profile.bio;
+const description = profile.bio.join(" | ");
 
 // 미리보기 이미지(opengraph-image.png)는 자동으로 연결된다. 프로필을 바꾸면 이미지도 다시 만들어야 한다
 export const metadata: Metadata = {
