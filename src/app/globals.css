@@ -53,3 +53,220 @@ body {
     text-wrap: balance;
   }
 }
+
+/* 프로필 사진을 누르면 사진에서 튀어나오는 키캡
+   가로는 등속(.keycap), 세로는 중력(.keycap-arc)으로 움직여 포물선을 그린다
+   1em = 키캡 한 변. 높이 0.55em, 윗면은 사방으로 0.14em씩 좁다 */
+.keycap {
+  position: absolute;
+  width: calc(var(--width) * 1em);
+  height: 1em;
+  margin: -0.5em 0 0 calc(var(--width) * -0.5em);
+  font-size: var(--size);
+  animation: key-x calc(var(--rise-time) + var(--drop-time)) linear
+    var(--delay) both;
+}
+
+.keycap-orange {
+  --top: #ff9a5c;
+  --side: #e0733a;
+  --label: #3d2f27;
+}
+
+.keycap-brown {
+  --top: #7d5645;
+  --side: #5f3f32;
+  --label: #fff3e3;
+}
+
+.keycap-yellow {
+  --top: #ffd06b;
+  --side: #e3a93c;
+  --label: #3d2f27;
+}
+
+.keycap-cream {
+  --top: #fff6e8;
+  --side: #e6d0b5;
+  --label: #3d2f27;
+}
+
+.keycap-arc {
+  width: 100%;
+  height: 100%;
+  perspective: 600px;
+  /* 두 곡선은 등가속도 운동(2t - t², t²)과 같은 모양이다 */
+  animation:
+    key-pop 0.2s ease-out var(--delay) both,
+    key-rise var(--rise-time) cubic-bezier(0.333, 0.667, 0.667, 1)
+      var(--delay) both,
+    key-drop var(--drop-time) cubic-bezier(0.333, 0, 0.667, 0.333)
+      calc(var(--delay) + var(--rise-time)) forwards;
+}
+
+.keycap-spin {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  /* 앞면에서 느리고 뒷면에서 빠르게 돌아 글자가 잘 읽힌다 */
+  animation: key-spin var(--spin) ease-in-out infinite;
+}
+
+.keycap-top,
+.keycap-base,
+.keycap-side {
+  position: absolute;
+}
+
+.keycap-top {
+  inset: 0.14em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.03em;
+  /* 가운데가 살짝 오목한 느낌 */
+  background:
+    radial-gradient(
+      ellipse at 50% 60%,
+      rgba(0, 0, 0, 0.08),
+      transparent 60%,
+      rgba(255, 255, 255, 0.35)
+    ),
+    var(--top);
+  color: var(--label);
+  transform: translateZ(0.275em);
+}
+
+.keycap-top span {
+  font-size: 0.34em;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* 뒤집혔을 때 보이는 빈 속 */
+.keycap-base {
+  inset: 0;
+  border: 0.08em solid var(--side);
+  background: radial-gradient(
+    circle,
+    var(--side) 0.13em,
+    #33231b 0.15em
+  );
+  transform: translateZ(-0.275em);
+}
+
+/* 옆면: 밑면 모서리에 붙여 104.3도 접어 올린 사다리꼴.
+   0.568em은 비스듬한 면의 길이, 덧칠한 색은 위에서 비추는 빛의 명암이다 */
+.keycap-side {
+  background:
+    linear-gradient(var(--shade), var(--shade)),
+    var(--side);
+}
+
+.keycap-north,
+.keycap-south {
+  left: 0;
+  width: 100%;
+  height: 0.568em;
+}
+
+.keycap-east,
+.keycap-west {
+  top: 0;
+  width: 0.568em;
+  height: 100%;
+}
+
+.keycap-north {
+  --shade: rgba(255, 255, 255, 0.25);
+  bottom: 100%;
+  clip-path: polygon(0.14em 0, calc(100% - 0.14em) 0, 100% 100%, 0 100%);
+  transform: translateZ(-0.275em) rotateX(-104.3deg);
+  transform-origin: bottom;
+}
+
+.keycap-south {
+  --shade: rgba(0, 0, 0, 0.2);
+  top: 100%;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.14em) 100%, 0.14em 100%);
+  transform: translateZ(-0.275em) rotateX(104.3deg);
+  transform-origin: top;
+}
+
+.keycap-east {
+  --shade: rgba(0, 0, 0, 0.1);
+  left: 100%;
+  clip-path: polygon(0 0, 100% 0.14em, 100% calc(100% - 0.14em), 0 100%);
+  transform: translateZ(-0.275em) rotateY(-104.3deg);
+  transform-origin: left;
+}
+
+.keycap-west {
+  --shade: rgba(255, 255, 255, 0.08);
+  right: 100%;
+  clip-path: polygon(0 0.14em, 100% 0, 100% 100%, 0 calc(100% - 0.14em));
+  transform: translateZ(-0.275em) rotateY(104.3deg);
+  transform-origin: right;
+}
+
+@keyframes key-x {
+  to {
+    transform: translateX(var(--dx));
+  }
+}
+
+@keyframes key-pop {
+  from {
+    scale: 0;
+  }
+}
+
+@keyframes key-rise {
+  to {
+    transform: translateY(var(--rise));
+  }
+}
+
+@keyframes key-drop {
+  from {
+    transform: translateY(var(--rise));
+  }
+  to {
+    transform: translateY(var(--drop));
+  }
+}
+
+@keyframes key-spin {
+  from {
+    transform: rotate3d(var(--tilt), 1, 0.15, 0deg);
+  }
+  to {
+    transform: rotate3d(var(--tilt), 1, 0.15, 360deg);
+  }
+}
+
+/* 동작 줄이기 설정: 튀어나오지 않고 사진 둘레에 잠깐 나타났다 사라진다 */
+@media (prefers-reduced-motion: reduce) {
+  .keycap {
+    transform: translate(var(--rest-x), var(--rest-y));
+    animation: key-fade 1.5s ease both;
+  }
+
+  .keycap-arc,
+  .keycap-spin {
+    animation: none;
+  }
+}
+
+@keyframes key-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  25%,
+  75% {
+    opacity: 1;
+  }
+}
