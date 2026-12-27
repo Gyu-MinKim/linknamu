@@ -19,10 +19,11 @@
 - Tailwind CSS
 - MongoDB Atlas
 - Vercel
+- Vitest, Playwright (테스트), GitHub Actions (CI)
 
 ## 시작하기
 
-Node.js 20.19 이상이 필요합니다.
+Node.js 20.19 이상이 필요합니다. 테스트를 실행하려면 22.18 이상이어야 합니다.
 
 1. 패키지를 설치합니다.
 
@@ -53,6 +54,52 @@ Node.js 20.19 이상이 필요합니다.
 | `npm run build` | 프로덕션 빌드 |
 | `npm run start` | 빌드한 결과 실행 |
 | `npm run lint` | 코드 검사 |
+| `npm run typecheck` | 타입 검사 |
+| `npm test` | 단위·통합 테스트 |
+| `npm run test:unit` | 단위 테스트만 |
+| `npm run test:integration` | 통합 테스트만 |
+| `npm run test:coverage` | 단위·통합 테스트와 커버리지 |
+| `npm run test:e2e` | 프로덕션 빌드 후 E2E 테스트 |
+
+## 테스트
+
+| 종류 | 도구 | 확인하는 것 |
+|---|---|---|
+| 단위 (`tests/unit`) | Vitest | 클릭 수 계산, 요청 출처와 형식 검사 |
+| 통합 (`tests/integration`) | Vitest | 클릭 수 API의 정상·거절·DB 장애 응답, DB 연결 재사용 |
+| E2E (`tests/e2e`) | Playwright | 화면, 테마, 클릭 수, 공유와 QR코드, 반응형, 키보드 |
+
+**어떤 테스트도 실제 DB나 외부 사이트에 접속하지 않으며, 환경 변수나 비밀키 없이 실행됩니다.**
+
+- `mongodb` 패키지를 메모리에서만 동작하는 `tests/support/fakeMongo.ts`로 바꿔 끼웁니다. 앱이 DB에 새 명령을 쓰면 이 파일에도 추가해야 합니다.
+- E2E는 가짜 DB의 값이 보일 때만 시작하고, 외부 링크는 가짜 페이지로 응답합니다.
+
+### E2E 실행
+
+처음 한 번은 시험용 브라우저를 설치합니다.
+
+```bash
+npx playwright install chromium
+```
+
+빌드 폴더(`.next`)를 함께 쓰므로 **개발 서버를 끈 뒤** 실행하세요. 실패하면 `npx playwright show-trace <trace.zip 경로>`로 과정을 다시 볼 수 있습니다.
+
+### 커버리지
+
+`clickCounts`, `requestGuard`, `mongodb`, 클릭 수 API를 재며, 90%보다 낮으면 실패합니다. 화면 컴포넌트는 E2E로 확인하므로 이 수치에 넣지 않습니다. 자세한 결과는 `coverage/index.html`에 있습니다.
+
+실제 MongoDB의 권한과 동작, Vercel 방화벽, iPhone Safari, 휴대폰 공유창은 자동 테스트로 확인하지 않습니다.
+
+### CI (GitHub Actions)
+
+`main`에 push하거나 `main` 대상 PR을 만들면 `.github/workflows/ci.yml`의 두 작업이 동시에 실행됩니다.
+
+1. 타입 검사 → 린트 → 단위 → 통합 → 커버리지
+2. 프로덕션 빌드 → E2E
+
+결과는 저장소의 Actions 탭과 PR에 표시되고, E2E가 실패하면 보고서를 7일간 보관합니다. 저장소에 등록할 비밀값은 없습니다.
+
+Vercel 배포는 CI와 따로 동작하므로 **CI가 실패해도 `main`에 push한 코드는 배포됩니다.** 배포 전에 확인하려면 브랜치에서 PR을 만들고 CI가 통과한 뒤 병합하세요.
 
 ## 내용 바꾸기
 
@@ -74,6 +121,12 @@ src/
 │   └── api/clicks/  클릭 수 조회와 저장 API
 ├── components/    화면 컴포넌트
 └── lib/           프로필, 링크, 공개 주소, DB 연결
+
+tests/
+├── unit/          단위 테스트
+├── integration/   통합 테스트
+├── e2e/           E2E 테스트
+└── support/       가짜 DB와 테스트 준비
 ```
 
 ## 배포
