@@ -271,3 +271,57 @@ body {
     opacity: 1;
   }
 }
+
+/* 공유 모달. 닫힘 시간은 ShareModal.tsx의 CLOSE_MS와 맞춘다 */
+.share-modal {
+  animation: modal-in 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.share-modal::backdrop {
+  background: rgba(40, 26, 18, 0.55);
+  animation: backdrop-in 0.25s ease-out;
+}
+
+.share-modal[data-closing] {
+  animation: modal-out 0.15s ease-in forwards;
+}
+
+.share-modal[data-closing]::backdrop {
+  animation: backdrop-out 0.15s ease-in forwards;
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+}
+
+@keyframes modal-out {
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes backdrop-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* 동작 줄이기 설정: 움직임 없이 바로 열고 닫는다 */
+@media (prefers-reduced-motion: reduce) {
+  .share-modal,
+  .share-modal::backdrop,
+  .share-modal[data-closing],
+  .share-modal[data-closing]::backdrop {
+    animation: none;
+  }
+}
