@@ -16,17 +16,29 @@ function merge(current: Counts, incoming: Counts) {
 }
 
 export default function LinkList() {
+  // 값이 없는 링크는 아직 클릭 수를 모르는 상태이며, 0과 구분한다
   const [counts, setCounts] = useState<Counts>({});
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     fetch("/api/clicks", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
-      .then((data: Counts) => setCounts((prev) => merge(prev, data)))
-      .catch((error) => console.error("클릭 수를 불러오지 못했습니다:", error));
+      .then((data: Counts) => {
+        // 응답에 없는 링크는 아직 한 번도 눌리지 않은 것
+        const zeros = Object.fromEntries(links.map(({ id }) => [id, 0]));
+        setCounts((prev) => merge(prev, { ...zeros, ...data }));
+      })
+      .catch((error) => {
+        setFailed(true);
+        console.error("클릭 수를 불러오지 못했습니다:", error);
+      });
   }, []);
 
   const handleClick = (id: string) => {
-    setCounts((prev) => ({ ...prev, [id]: (prev[id] ?? 0) + 1 }));
+    // 기존 값을 알 때만 먼저 올린다. 모르면 서버 응답을 기다린다
+    setCounts((prev) =>
+      id in prev ? { ...prev, [id]: prev[id] + 1 } : prev,
+    );
 
     // keepalive: 페이지를 벗어나도 요청이 끝까지 전송된다
     fetch("/api/clicks", {
@@ -50,7 +62,8 @@ export default function LinkList() {
             icon={icon}
             title={title}
             href={href}
-            count={counts[id] ?? 0}
+            count={counts[id]}
+            failed={failed}
             onClick={() => handleClick(id)}
           />
         </li>

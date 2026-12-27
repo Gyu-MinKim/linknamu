@@ -9,6 +9,7 @@
   --gradient-end: #ffdcc4;
   --glow-a: rgba(255, 183, 138, 0.45);
   --glow-b: rgba(255, 214, 153, 0.5);
+  color-scheme: light;
 }
 
 :root.dark {

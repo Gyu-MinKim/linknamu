@@ -94,10 +94,10 @@ export default function KeycapPhoto({ src, name }: KeycapPhotoProps) {
         type="button"
         onClick={handleClick}
         aria-label={`${name} 프로필 사진, 누르면 키캡이 나와요`}
-        className="rounded-full transition duration-200 [perspective:800px] hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-700 active:scale-95 motion-reduce:transform-none motion-reduce:transition-none dark:focus-visible:outline-orange-400"
+        className="touch-manipulation rounded-full transition duration-200 [perspective:800px] hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-700 active:scale-95 motion-reduce:transform-none motion-reduce:transition-none dark:focus-visible:outline-orange-400"
       >
         <span
-          className="block transition-transform duration-1000 ease-out motion-reduce:transition-none"
+          className="block transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
           style={{ transform: `rotateY(${turns * 360}deg)` }}
         >
           <Image

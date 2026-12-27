@@ -6,7 +6,7 @@ import { profile } from "@/lib/profile";
 
 export default function Home() {
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col px-7 pb-16 pt-8 sm:px-6 sm:pt-12">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pb-16 pt-6 sm:px-6 sm:pt-12">
       <div className="flex justify-between">
         <ShareButton title={`${profile.name} | 링크`} />
         <ThemeToggle />

@@ -1,5 +1,6 @@
 "use client";
 
+import { roundButton } from "@/components/roundButton";
 import { useEffect, useRef, useState } from "react";
 
 export default function ShareButton({ title }: { title: string }) {
@@ -38,12 +39,12 @@ export default function ShareButton({ title }: { title: string }) {
   };
 
   return (
-    <div className="relative">
+    <div>
       <button
         type="button"
         onClick={share}
         aria-label="페이지 공유"
-        className="flex h-10 w-10 items-center justify-center rounded-full border border-white/70 bg-white/40 backdrop-blur-xl transition hover:bg-white/60 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10"
+        className={roundButton}
       >
         <svg
           aria-hidden="true"
@@ -58,12 +59,16 @@ export default function ShareButton({ title }: { title: string }) {
           <path d="M12 15V3m0 0L8 7m4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
         </svg>
       </button>
-      {/* 스크린 리더가 알림을 놓치지 않도록 영역은 항상 둔다 */}
+      {/* 알림 영역은 항상 두고(스크린 리더용), 내용은 가리지 않게 화면 아래에 띄운다 */}
       <p
         role="status"
-        className="absolute left-0 top-12 w-max max-w-[16rem] text-xs"
+        className="pointer-events-none fixed inset-x-0 bottom-6 z-40 flex justify-center px-6"
       >
-        {message}
+        {message && (
+          <span className="rounded-full bg-[var(--foreground)] px-4 py-2.5 text-center text-sm text-[var(--background)] shadow-lg">
+            {message}
+          </span>
+        )}
       </p>
     </div>
   );
